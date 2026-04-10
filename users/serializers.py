@@ -1,0 +1,30 @@
+from django.contrib.auth.models import User
+from rest_framework import serializers
+import re
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = User
+        fields = ["username", "password"]
+
+    def validate_password(self, value):
+        if len(value) < 8:
+            raise serializers.ValidationError("Минимум 8 символов")
+
+        if not re.search(r'\d', value):
+            raise serializers.ValidationError("Нужна цифра")
+
+        if not re.search(r'[A-Za-z]', value):
+            raise serializers.ValidationError("Нужны буквы")
+
+        return value
+
+    def create(self, validated_data):
+        user = User.objects.create_user(
+            username=validated_data["username"],
+            password=validated_data["password"]
+        )
+        return user
